@@ -16,7 +16,7 @@ export default defineConfig({
     // Proxy API calls in dev so HttpOnly cookies stay strictly same-origin.
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8000",
+        target: process.env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:8000",
         changeOrigin: false,
       },
     },

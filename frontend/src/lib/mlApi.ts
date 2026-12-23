@@ -166,6 +166,20 @@ export interface ModelReportResponse {
   limitations: string[];
 }
 
+export interface ReviewGroupItem {
+  group_key: string;
+  sample_merchant_raw: string;
+  merchant_normalized: string;
+  transaction_count: number;
+  total_amount_paise: number;
+  earliest_date: string;
+  latest_date: string;
+  sample_transaction_id: string;
+  suggested_category_slug: string | null;
+  suggested_category_name: string | null;
+  direction_summary: "debit" | "credit" | "mixed";
+}
+
 export const mlApi = {
   suggestCategory: (merchantRaw: string, direction: "debit" | "credit" = "debit") =>
     apiFetch<SuggestCategoryResponse>("/transactions/suggest-category", {
@@ -174,10 +188,12 @@ export const mlApi = {
     }),
   recategorize: () =>
     apiFetch<RecategorizeResponse>("/transactions/recategorize", { method: "POST" }),
+  listReviewGroups: () => apiFetch<ReviewGroupItem[]>("/transactions/review-groups"),
   submitFeedback: (payload: {
     transaction_id?: string | null;
     merchant_raw: string;
     corrected_category_id: string;
+    rule_pattern?: string | null;
     apply_to_existing?: boolean;
   }) =>
     apiFetch<FeedbackResponse>("/feedback", {

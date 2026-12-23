@@ -26,7 +26,7 @@ import {
   type ImportBatchItem,
   type ParsedSmsItem,
 } from "@/lib/financeApi";
-import { formatInr, parseRupeesToPaise } from "@/lib/format";
+import { formatInr, formatShortDate, parseRupeesToPaise } from "@/lib/format";
 import { mlApi, type SuggestCategoryResponse } from "@/lib/mlApi";
 
 type Tab = "manual" | "csv" | "sms";
@@ -700,7 +700,7 @@ function CsvImportPanel() {
                     <div>
                       <div className="font-medium text-[var(--text)]">
                         Row {row.row_number}: {row.merchant_raw} · {formatInr(row.amount_paise)} (
-                        {row.tx_date})
+                        {formatShortDate(row.tx_date)})
                       </div>
                       <div className="text-[var(--text-muted)]">{row.dedup_reason}</div>
                     </div>
@@ -743,7 +743,9 @@ function CsvImportPanel() {
                   {preview.preview_rows.map((r) => (
                     <tr key={r.row_number}>
                       <td className="px-3 py-2 tabular-nums">{r.row_number}</td>
-                      <td className="px-3 py-2 tabular-nums whitespace-nowrap">{r.tx_date}</td>
+                      <td className="px-3 py-2 tabular-nums whitespace-nowrap">
+                        {formatShortDate(r.tx_date)}
+                      </td>
                       <td className="px-3 py-2 max-w-[200px] truncate">{r.merchant_raw}</td>
                       <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
                         {r.direction === "credit" ? "+" : "-"}

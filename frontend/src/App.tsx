@@ -1,15 +1,39 @@
+import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { AddImportPage } from "@/features/add/AddImportPage";
 import { AuthPage } from "@/features/auth/AuthPage";
 import { AuthProvider, useAuth } from "@/features/auth/AuthProvider";
-import { HomePage } from "@/features/home/HomePage";
-import { ModelReportPage } from "@/features/model-report/ModelReportPage";
-import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
-import { ProfilePage } from "@/features/profile/ProfilePage";
-import { TransactionsPage } from "@/features/transactions/TransactionsPage";
+
+// Route-level code splitting keeps the initial login bundle small and fast.
+const HomePage = React.lazy(() =>
+  import("@/features/home/HomePage").then((m) => ({ default: m.HomePage }))
+);
+const OnboardingPage = React.lazy(() =>
+  import("@/features/onboarding/OnboardingPage").then((m) => ({ default: m.OnboardingPage }))
+);
+const TransactionsPage = React.lazy(() =>
+  import("@/features/transactions/TransactionsPage").then((m) => ({ default: m.TransactionsPage }))
+);
+const AddImportPage = React.lazy(() =>
+  import("@/features/add/AddImportPage").then((m) => ({ default: m.AddImportPage }))
+);
+const BudgetsPage = React.lazy(() =>
+  import("@/features/budgets/BudgetsPage").then((m) => ({ default: m.BudgetsPage }))
+);
+const GoalsPage = React.lazy(() =>
+  import("@/features/goals/GoalsPage").then((m) => ({ default: m.GoalsPage }))
+);
+const InsightsPage = React.lazy(() =>
+  import("@/features/insights/InsightsPage").then((m) => ({ default: m.InsightsPage }))
+);
+const ModelReportPage = React.lazy(() =>
+  import("@/features/model-report/ModelReportPage").then((m) => ({ default: m.ModelReportPage }))
+);
+const ProfilePage = React.lazy(() =>
+  import("@/features/profile/ProfilePage").then((m) => ({ default: m.ProfilePage }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,6 +43,14 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function RouteFallback() {
+  return (
+    <div className="py-12 text-center text-sm text-[var(--text-muted)]" role="status">
+      Loading page…
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { session, isLoading } = useAuth();
@@ -32,7 +64,11 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (!session) {
     return <Navigate to="/auth" replace />;
   }
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      <React.Suspense fallback={<RouteFallback />}>{children}</React.Suspense>
+    </AppShell>
+  );
 }
 
 function PublicAuthRoute() {
@@ -87,6 +123,30 @@ export function App() {
                 element={
                   <ProtectedRoute>
                     <AddImportPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/budgets"
+                element={
+                  <ProtectedRoute>
+                    <BudgetsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/goals"
+                element={
+                  <ProtectedRoute>
+                    <GoalsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/insights"
+                element={
+                  <ProtectedRoute>
+                    <InsightsPage />
                   </ProtectedRoute>
                 }
               />

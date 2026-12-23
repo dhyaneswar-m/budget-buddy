@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label } from "@/components/ui/primitives";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -254,6 +254,58 @@ export function ProfilePage() {
       <AccountsAndCategoriesSection />
 
       <MerchantRulesSection />
+
+      <Card className="space-y-3">
+        <h2 className="text-base font-semibold">About the AI</h2>
+        <div className="space-y-2 text-sm text-[var(--text-muted)] leading-relaxed">
+          <p>
+            Budget Buddy suggests transaction categories from merchant text using keyword rules and
+            a lightweight local model, and computes your daily allowance, spending pace, and
+            unusual-order alerts using transparent math formulas — all offline on your device.
+          </p>
+          <p>
+            <strong>It can be wrong</strong>, especially on unfamiliar shops or person-to-person UPI
+            names. The model was <strong>trained only on synthetic data</strong>, not real bank
+            statements, so low-confidence guesses are flagged for you to review instead of guessing.
+          </p>
+          <p>
+            When you correct a category, Budget Buddy creates a personal merchant rule for{" "}
+            <strong>your account only</strong> — it never affects other users.
+          </p>
+        </div>
+        <Link
+          to="/model-report"
+          className="inline-flex items-center text-sm font-medium text-[var(--accent)] hover:underline"
+        >
+          Technical details →
+        </Link>
+      </Card>
+
+      <Card className="space-y-3">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold">Export your data</h2>
+          <p className="text-sm text-[var(--text-muted)]">
+            Download a copy of your records anytime. CSV exports escape spreadsheet formulas
+            automatically for safety.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="/api/v1/export?format=csv"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] px-4 text-sm font-medium hover:bg-[var(--surface-muted)]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Download CSV
+          </a>
+          <a
+            href="/api/v1/export?format=json"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] px-4 text-sm font-medium hover:bg-[var(--surface-muted)]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Download JSON
+          </a>
+        </div>
+      </Card>
 
       <Card className="space-y-4 border-[var(--danger)]/40">
         <div className="space-y-1">
@@ -523,7 +575,7 @@ function MerchantRulesSection() {
                   &ldquo;{r.pattern}&rdquo; → <strong>{r.category_name}</strong>
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)] tabular-nums">
-                  {r.match_type} · used {r.hit_count} time(s)
+                  {r.match_type} · applied to {r.hit_count} transaction(s)
                 </div>
               </div>
               <Button

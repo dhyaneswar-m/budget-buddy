@@ -39,6 +39,7 @@ from app.schemas.ml import (
     FeedbackResponse,
     MerchantRuleResponse,
     RecategorizeResponse,
+    ReviewGroupItem,
     SuggestCategoryResponse,
 )
 
@@ -406,6 +407,7 @@ class CategorizerService:
                 if (
                     pattern in normalize_for_ml(candidate.merchant_raw)
                     or pattern in candidate.merchant_normalized
+                    or derive_rule_pattern(candidate.merchant_raw) == pattern
                 ):
                     candidate.category_id = target_cat.id
                     candidate.tx_kind = derive_tx_kind(
@@ -440,6 +442,12 @@ class CategorizerService:
                     self.db.add(candidate)
                     updated_count += 1
 
+        # Count every transaction handled by this rule (the corrected row + bulk-matched rows)
+        # so Profile accurately reflects "applied to N transaction(s)" instead of staying at 0.
+        if updated_count > 0:
+            rule.hit_count += updated_count
+            self.db.add(rule)
+
         fb = self.rules_repo.create_feedback(
             user_id,
             transaction_id=payload.transaction_id,
@@ -466,6 +474,54 @@ class CategorizerService:
             updated_existing_count=updated_count,
             created_at=fb.created_at,
         )
+
+    def list_review_groups(self, user_id: str) -> list[ReviewGroupItem]:
+        """Group low-confidence (`needs_review=True`) rows by merchant rule pattern."""
+        _, by_slug, _ = self._category_lookups(user_id)
+        rows = list(
+            self.db.scalars(
+                select(Transaction)
+                .where(
+                    Transaction.user_id == user_id,
+                    Transaction.deleted_at.is_(None),
+                    Transaction.needs_review.is_(True),
+                )
+                .order_by(Transaction.tx_date.desc(), Transaction.created_at.desc())
+            ).all()
+        )
+        buckets: dict[str, list[Transaction]] = {}
+        for tx in rows:
+            key = derive_rule_pattern(tx.merchant_raw)
+            buckets.setdefault(key, []).append(tx)
+
+        groups: list[ReviewGroupItem] = []
+        for group_key, txs in buckets.items():
+            head = txs[0]
+            dirs = {t.direction for t in txs}
+            dir_summary = (
+                "debit" if dirs == {"debit"} else ("credit" if dirs == {"credit"} else "mixed")
+            )
+            exp = head.explanation_json or {}
+            sug_slug = exp.get("suggested_category_slug") if isinstance(exp, dict) else None
+            sug_slug_str = str(sug_slug) if isinstance(sug_slug, str) else None
+            sug_cat = by_slug.get(sug_slug_str) if sug_slug_str else None
+            groups.append(
+                ReviewGroupItem(
+                    group_key=group_key,
+                    sample_merchant_raw=head.merchant_raw,
+                    merchant_normalized=head.merchant_normalized,
+                    transaction_count=len(txs),
+                    total_amount_paise=sum(t.amount_paise for t in txs),
+                    earliest_date=min(t.tx_date for t in txs),
+                    latest_date=max(t.tx_date for t in txs),
+                    sample_transaction_id=head.id,
+                    suggested_category_slug=sug_slug_str,
+                    suggested_category_name=sug_cat.name if sug_cat else None,
+                    direction_summary=dir_summary,
+                )
+            )
+        groups.sort(key=lambda g: (g.transaction_count, g.total_amount_paise), reverse=True)
+        return groups
 
     def list_rules(self, user_id: str) -> list[MerchantRuleResponse]:
         by_id, _, _ = self._category_lookups(user_id)

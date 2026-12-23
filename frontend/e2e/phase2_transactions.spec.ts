@@ -23,17 +23,18 @@ test("onboard, import CSV twice (dedup), and parse SMS ignoring OTP/unrelated", 
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("BudgetPass123!");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("heading", { name: /Welcome, Meera/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hi, Meera/i })).toBeVisible();
 
   // Complete <1 min onboarding.
-  await page.getByRole("link", { name: "Start setup" }).click();
+  await page.getByRole("link", { name: "Finish setup" }).click();
   await page.getByLabel("Monthly income / allowance (₹)").fill("50000");
   await page.getByLabel("Monthly savings goal (₹)").fill("10000");
   await page.getByRole("button", { name: "Finish setup" }).click();
-  await expect(page.getByText("₹50,000")).toBeVisible();
+  await expect(page.getByText(/Safe to spend today/i)).toBeVisible();
 
   // Upload sample CSV.
-  await page.getByRole("link", { name: "Import CSV" }).click();
+  await page.getByRole("link", { name: "Add / Import", exact: true }).click();
+  await page.getByRole("tab", { name: "CSV import" }).click();
   await page.getByLabel(/Upload bank or UPI statement/i).setInputFiles(SAMPLE_CSV);
   await expect(page.getByText("Row error report (2 skipped)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Import 13 transaction(s)" })).toBeVisible();

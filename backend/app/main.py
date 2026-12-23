@@ -32,10 +32,13 @@ from app.routers import (
     accounts,
     auth,
     categories,
+    export,
     feedback,
     health,
     imports,
     model_report,
+    phase4,
+    phase5,
     transactions,
 )
 from app.routers.limiter import limiter, set_auth_rate_limit
@@ -222,6 +225,15 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     app.include_router(imports.router, prefix=settings.api_v1_prefix)
     app.include_router(feedback.router, prefix=settings.api_v1_prefix)
     app.include_router(model_report.router, prefix=settings.api_v1_prefix)
+    app.include_router(phase4.dashboard_router, prefix=settings.api_v1_prefix)
+    app.include_router(phase4.budgets_router, prefix=settings.api_v1_prefix)
+    app.include_router(phase4.goals_router, prefix=settings.api_v1_prefix)
+    app.include_router(phase4.demo_router, prefix=settings.api_v1_prefix)
+    app.include_router(phase5.recurring_router, prefix=settings.api_v1_prefix)
+    app.include_router(phase5.forecast_router, prefix=settings.api_v1_prefix)
+    app.include_router(phase5.anomalies_router, prefix=settings.api_v1_prefix)
+    app.include_router(phase5.insights_router, prefix=settings.api_v1_prefix)
+    app.include_router(export.router, prefix=settings.api_v1_prefix)
     return app
 
 

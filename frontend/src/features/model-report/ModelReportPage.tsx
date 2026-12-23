@@ -290,14 +290,18 @@ export function ModelReportPage() {
                     {r.labels[ri]}
                   </td>
                   {row.map((val, ci) => {
-                    const alpha = val === 0 ? 0 : Math.min(0.85, 0.12 + (val / maxCell) * 0.75);
+                    const intensity = val === 0 ? 0 : val / maxCell;
+                    const useDarkCell = intensity >= 0.55;
+                    const bgAlpha = val === 0 ? 0 : Math.min(0.32, 0.08 + intensity * 0.24);
                     return (
                       <td
                         key={`${ri}-${ci}`}
-                        className="p-1.5 text-center tabular-nums border border-[var(--border)]/40"
+                        className={`p-1.5 text-center tabular-nums border border-[var(--border)]/40 ${
+                          useDarkCell ? "bg-[#0F766E] text-white font-semibold" : ""
+                        }`}
                         style={
-                          val > 0
-                            ? { backgroundColor: `rgba(15, 118, 110, ${alpha.toFixed(2)})` }
+                          val > 0 && !useDarkCell
+                            ? { backgroundColor: `rgba(15, 118, 110, ${bgAlpha.toFixed(2)})` }
                             : undefined
                         }
                         title={`True ${r.labels[ri]} -> Pred ${r.labels[ci]}: ${val}`}

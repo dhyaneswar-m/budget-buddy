@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Input, Label } from "@/components/ui/primitives";
 import { ApiError } from "@/lib/api";
 import { financeApi, type Direction, type TransactionItem, type TxKind } from "@/lib/financeApi";
-import { formatInr, parseRupeesToPaise } from "@/lib/format";
+import { formatInr, formatShortDate, parseRupeesToPaise } from "@/lib/format";
 import { mlApi } from "@/lib/mlApi";
 
 const KIND_BADGE: Record<TxKind, { label: string; cls: string }> = {
@@ -38,6 +38,8 @@ export function TransactionsPage() {
   const [page, setPage] = React.useState(1);
   const [whyTx, setWhyTx] = React.useState<TransactionItem | null>(null);
   const [recatBusy, setRecatBusy] = React.useState(false);
+  const [groupChoice, setGroupChoice] = React.useState<Record<string, string>>({});
+  const [groupBusy, setGroupBusy] = React.useState<string | null>(null);
 
   const [undoTx, setUndoTx] = React.useState<{ id: string; merchant: string } | null>(null);
   const [feedback, setFeedback] = React.useState<{
@@ -54,6 +56,10 @@ export function TransactionsPage() {
 
   const catsQuery = useQuery({ queryKey: ["categories"], queryFn: financeApi.listCategories });
   const batchesQuery = useQuery({ queryKey: ["import-batches"], queryFn: financeApi.listBatches });
+  const reviewGroupsQuery = useQuery({
+    queryKey: ["review-groups"],
+    queryFn: mlApi.listReviewGroups,
+  });
 
   const params = new URLSearchParams({ page: String(page), page_size: "20" });
   if (search.trim()) params.set("q", search.trim());
@@ -69,6 +75,42 @@ export function TransactionsPage() {
   const invalidateAll = () => {
     void queryClient.invalidateQueries({ queryKey: ["transactions"] });
     void queryClient.invalidateQueries({ queryKey: ["import-batches"] });
+    void queryClient.invalidateQueries({ queryKey: ["review-groups"] });
+    void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+  };
+
+  const handleResolveGroup = async (groupKey: string, sampleTxId: string, sampleRaw: string) => {
+    const catId = groupChoice[groupKey];
+    if (!catId) return;
+    setGroupBusy(groupKey);
+    setFeedback(null);
+    try {
+      const res = await mlApi.submitFeedback({
+        transaction_id: sampleTxId,
+        merchant_raw: sampleRaw,
+        corrected_category_id: catId,
+        rule_pattern: groupKey,
+        apply_to_existing: true,
+      });
+      setGroupChoice((prev) => {
+        const next = { ...prev };
+        delete next[groupKey];
+        return next;
+      });
+      setFeedback({
+        type: "success",
+        text: `Applied rule "${res.rule_pattern}" to ${res.updated_existing_count} transaction(s). Only affects your account.`,
+      });
+      invalidateAll();
+      void queryClient.invalidateQueries({ queryKey: ["merchant-rules"] });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        text: err instanceof ApiError ? err.message : "Could not apply group category.",
+      });
+    } finally {
+      setGroupBusy(null);
+    }
   };
 
   const openEdit = (tx: TransactionItem) => {
@@ -237,6 +279,82 @@ export function TransactionsPage() {
         </div>
       )}
 
+      {(reviewGroupsQuery.data ?? []).length > 0 && (
+        <Card className="space-y-3 border-[var(--warning)]/40 bg-[var(--warning-soft)]/35">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold flex items-center gap-1.5">
+                <HelpCircle className="h-4 w-4 text-[var(--warning)]" aria-hidden="true" />
+                Needs review — grouped by merchant
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Pick a category once to resolve all low-confidence transactions for that merchant
+                and save a personal rule.
+              </p>
+            </div>
+            <span className="text-xs font-medium text-[var(--warning)] tabular-nums">
+              {(reviewGroupsQuery.data ?? []).reduce((acc, g) => acc + g.transaction_count, 0)}{" "}
+              item(s) in {(reviewGroupsQuery.data ?? []).length} group(s)
+            </span>
+          </div>
+          <div className="space-y-2">
+            {(reviewGroupsQuery.data ?? []).map((g) => (
+              <div
+                key={g.group_key}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="font-medium text-sm text-[var(--text)] truncate">
+                    {g.sample_merchant_raw}
+                  </div>
+                  <div className="text-[var(--text-muted)] tabular-nums">
+                    {g.transaction_count} txn(s) · {formatInr(g.total_amount_paise)} ·{" "}
+                    {g.earliest_date === g.latest_date
+                      ? formatShortDate(g.latest_date)
+                      : `${formatShortDate(g.earliest_date)} → ${formatShortDate(g.latest_date)}`}
+                    {g.suggested_category_name
+                      ? ` · ML leaned toward ${g.suggested_category_name} (low confidence)`
+                      : ""}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <select
+                    aria-label={`Category for ${g.group_key}`}
+                    value={groupChoice[g.group_key] ?? ""}
+                    onChange={(e) =>
+                      setGroupChoice((prev) => ({ ...prev, [g.group_key]: e.target.value }))
+                    }
+                    className="h-9 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs"
+                  >
+                    <option value="">Choose category…</option>
+                    {(catsQuery.data ?? []).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    size="sm"
+                    disabled={!groupChoice[g.group_key] || groupBusy === g.group_key}
+                    onClick={() =>
+                      void handleResolveGroup(
+                        g.group_key,
+                        g.sample_transaction_id,
+                        g.sample_merchant_raw
+                      )
+                    }
+                  >
+                    {groupBusy === g.group_key
+                      ? "Applying…"
+                      : `Apply to all ${g.transaction_count}`}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
       <Card className="p-4">
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="relative">
@@ -357,7 +475,7 @@ export function TransactionsPage() {
                       )}
                     </div>
                     <div className="text-xs text-[var(--text-muted)] tabular-nums">
-                      {tx.tx_date} · {tx.category_name} · {tx.source.toUpperCase()}
+                      {formatShortDate(tx.tx_date)} · {tx.category_name} · {tx.source.toUpperCase()}
                       {tx.confidence_band ? ` · ${tx.confidence_band}` : ""}
                       {tx.bank_ref ? ` · Ref ${tx.bank_ref}` : ""}
                     </div>

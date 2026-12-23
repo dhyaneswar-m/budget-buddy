@@ -20,6 +20,7 @@ from app.schemas.finance import (
 )
 from app.schemas.ml import (
     RecategorizeResponse,
+    ReviewGroupItem,
     SuggestCategoryRequest,
     SuggestCategoryResponse,
 )
@@ -99,6 +100,15 @@ def recategorize_transactions(
 ) -> RecategorizeResponse:
     """Categorise existing DB rows while NEVER overwriting user-chosen categories."""
     return CategorizerService(db).recategorize_auto_transactions(ctx.user.id)
+
+
+@router.get("/review-groups", response_model=list[ReviewGroupItem])
+def list_review_groups(
+    ctx: AuthenticatedContext = Depends(get_current_context),
+    db: Session = Depends(get_db),
+) -> list[ReviewGroupItem]:
+    """Return low-confidence rows grouped by merchant so one correction handles all."""
+    return CategorizerService(db).list_review_groups(ctx.user.id)
 
 
 @router.get("/{tx_id}", response_model=TransactionResponse)

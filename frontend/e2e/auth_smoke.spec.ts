@@ -18,8 +18,8 @@ test("register, view active cycle, update profile cycle mode, sign out, and sign
   await page.getByLabel("Password").fill("BudgetPass123!");
   await page.getByRole("button", { name: "Create account" }).click();
 
-  await expect(page.getByRole("heading", { name: /Welcome, Aarav/i })).toBeVisible();
-  await expect(page.getByText(/Active budget cycle/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hi, Aarav/i })).toBeVisible();
+  await expect(page.getByText(/Safe to spend today/i)).toBeVisible();
 
   await page.getByRole("link", { name: /Profile & Cycle/i }).click();
   await page.getByLabel("Monthly income (₹)").fill("45000");
@@ -34,8 +34,8 @@ test("register, view active cycle, update profile cycle mode, sign out, and sign
   await page.getByLabel("Email").fill(uniqueEmail);
   await page.getByLabel("Password").fill("BudgetPass123!");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: /Welcome, Aarav/i })).toBeVisible();
-  await expect(page.getByText("₹45,000")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hi, Aarav/i })).toBeVisible();
+  await expect(page.getByText(/Safe to spend today/i)).toBeVisible();
 
   expect(consoleErrors).toEqual([]);
 });

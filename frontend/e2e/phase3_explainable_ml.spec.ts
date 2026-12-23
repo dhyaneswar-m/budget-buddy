@@ -18,10 +18,10 @@ test("live suggestion, Why drawer, correction changes next prediction, and Model
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("BudgetPass123!");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByRole("heading", { name: /Welcome, Siddharth/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hi, Siddharth/i })).toBeVisible();
 
   // Go to Quick Add -> type unknown/low-confidence merchant -> open Why? drawer.
-  await page.getByRole("link", { name: "Quick add" }).click();
+  await page.getByRole("link", { name: "Add / Import", exact: true }).click();
   await page.getByLabel("Merchant or note").fill("UPI-BRIGHTMIND CLUB-7788@ybl");
   await expect(page.getByText(/Why\?/i).first()).toBeVisible();
   await page.getByRole("button", { name: "Why?" }).click();
@@ -38,8 +38,11 @@ test("live suggestion, Why drawer, correction changes next prediction, and Model
   await expect(page.getByText(/Suggested:\s*Education/i)).toBeVisible();
   await expect(page.getByText(/high \(100%\)/i)).toBeVisible();
 
-  // Visit Model Report page and capture full screenshot.
-  await page.getByRole("link", { name: "Model Report" }).click();
+  // Model Report is intentionally removed from main nav and linked from Profile -> About the AI.
+  await expect(page.getByRole("link", { name: "Model Report" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Profile & Cycle" }).click();
+  await expect(page.getByRole("heading", { name: "About the AI" })).toBeVisible();
+  await page.getByRole("link", { name: /Technical details/i }).click();
   await expect(page.getByRole("heading", { name: "ML Model Report" })).toBeVisible();
   await expect(page.getByText(/overlap = 0/i)).toBeVisible();
   await page.waitForTimeout(200);

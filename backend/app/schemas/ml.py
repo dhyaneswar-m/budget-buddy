@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -73,3 +73,23 @@ class RecategorizeResponse(BaseModel):
     updated_count: int
     skipped_user_chosen_count: int
     needs_review_count: int
+
+
+class ReviewGroupItem(BaseModel):
+    """Low-confidence transactions grouped by derived merchant pattern.
+
+    Correcting one group creates a single personal merchant rule and updates
+    every matching non-manual row for this user.
+    """
+
+    group_key: str
+    sample_merchant_raw: str
+    merchant_normalized: str
+    transaction_count: int
+    total_amount_paise: int
+    earliest_date: date
+    latest_date: date
+    sample_transaction_id: str
+    suggested_category_slug: str | None = None
+    suggested_category_name: str | None = None
+    direction_summary: Literal["debit", "credit", "mixed"] = "debit"

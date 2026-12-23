@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Moon, ShieldCheck, Sun, Wallet } from "lucide-react";
+import { AlertCircle, FlaskConical, Moon, ShieldCheck, Sun, Wallet } from "lucide-react";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +7,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label } from "@/components/ui/primitives";
 import { ApiError, apiFetch, type AuthSessionResponse } from "@/lib/api";
+import { phase4Api } from "@/lib/phase4Api";
 import { loginSchema, registerSchema, type LoginValues, type RegisterValues } from "@/lib/schemas";
 import { useAuth } from "./AuthProvider";
 
@@ -15,6 +16,7 @@ type Mode = "login" | "register";
 export function AuthPage() {
   const [mode, setMode] = React.useState<Mode>("login");
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [demoLoading, setDemoLoading] = React.useState(false);
   const { setSession } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -62,6 +64,20 @@ export function AuthPage() {
       );
     }
   });
+
+  const handleTryDemo = async () => {
+    setServerError(null);
+    setDemoLoading(true);
+    try {
+      const data = await phase4Api.startDemo();
+      setSession(data);
+      navigate("/", { replace: true });
+    } catch (err) {
+      setServerError(err instanceof ApiError ? err.message : "Could not load demo data right now.");
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   const switchMode = (next: Mode) => {
     setServerError(null);
@@ -249,6 +265,27 @@ export function AuthPage() {
                 </Button>
               </form>
             )}
+          </Card>
+
+          <Card className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-sm font-medium flex items-center gap-1.5">
+                <FlaskConical className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                Just exploring?
+              </div>
+              <p className="text-xs text-[var(--text-muted)]">
+                Creates a private demo account with 6 months of realistic data (auto-deleted after
+                24 hours).
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => void handleTryDemo()}
+              disabled={demoLoading}
+              className="shrink-0"
+            >
+              {demoLoading ? "Loading demo…" : "Try with demo data"}
+            </Button>
           </Card>
 
           <p className="flex items-center justify-center gap-1.5 text-xs text-[var(--text-muted)] text-center">

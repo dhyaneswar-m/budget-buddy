@@ -2,7 +2,16 @@ import { AlertTriangle, CheckCircle2, HelpCircle, Sparkles, X } from "lucide-rea
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import type { CategoryItem } from "@/lib/financeApi";
+import { formatDatesInText, formatInr } from "@/lib/format";
 import type { ExplanationPayload } from "@/lib/mlApi";
+
+function formatContribution(value: number, unit: string, showPlus = false): string {
+  if (unit.toUpperCase() === "INR") {
+    const sign = showPlus && value >= 0 ? "+" : "";
+    return `${sign}${formatInr(Math.round(value * 100))}`;
+  }
+  return `${showPlus && value >= 0 ? "+" : ""}${value.toFixed(3)}`;
+}
 
 interface WhySheetProps {
   open: boolean;
@@ -43,20 +52,31 @@ export function WhySheet({
 }: WhySheetProps) {
   const [selectedCat, setSelectedCat] = React.useState("");
   const [saving, setSaving] = React.useState(false);
+  const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  const openerRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
     if (!open) return;
+    openerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeBtnRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      openerRef.current?.focus();
+    };
   }, [open, onClose]);
 
   if (!open || !explanation) return null;
 
   const conf = CONF_META[explanation.confidence];
   const ConfIcon = conf.Icon;
+  const isCategoryReview = Boolean(categories && categories.length > 0 && onCorrect);
+  const confLabel =
+    explanation.confidence === "low" && !isCategoryReview ? "Low confidence" : conf.label;
   const maxAbs = Math.max(0.001, ...explanation.components.map((c) => Math.abs(c.value)));
   const componentSum = explanation.components.reduce((acc, c) => acc + c.value, 0);
   const sumMatches = Math.abs(componentSum - explanation.total_value) < 0.001;
@@ -105,7 +125,13 @@ export function WhySheet({
             </div>
             <h2 className="text-lg font-semibold leading-snug">{title}</h2>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close Why panel">
+          <Button
+            ref={closeBtnRef}
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label="Close Why panel"
+          >
             <X className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
@@ -115,14 +141,16 @@ export function WhySheet({
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${conf.cls}`}
           >
             <ConfIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            {conf.label} · {Math.round(explanation.confidence_score * 100)}%
+            {confLabel} · {Math.round(explanation.confidence_score * 100)}%
           </span>
           <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-mono text-[var(--text-muted)]">
             {explanation.method}
           </span>
         </div>
 
-        <p className="text-sm text-[var(--text)] leading-relaxed">{explanation.headline}</p>
+        <p className="text-sm text-[var(--text)] leading-relaxed">
+          {formatDatesInText(explanation.headline)}
+        </p>
 
         {normEvidence && (
           <div className="space-y-1">
@@ -153,7 +181,7 @@ export function WhySheet({
                 Exact contributions ({explanation.unit})
               </span>
               <span className="font-mono tabular-nums text-[var(--text-muted)]">
-                Sum {componentSum.toFixed(3)} {sumMatches ? "✓" : ""}
+                Sum {formatContribution(componentSum, explanation.unit)} {sumMatches ? "✓" : ""}
               </span>
             </div>
             <div className="space-y-2">
@@ -169,8 +197,7 @@ export function WhySheet({
                           isPos ? "text-[var(--success)]" : "text-[var(--danger)]"
                         }`}
                       >
-                        {isPos ? "+" : ""}
-                        {comp.value.toFixed(3)}
+                        {formatContribution(comp.value, explanation.unit, true)}
                       </span>
                     </div>
                     <div className="h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">
@@ -187,19 +214,19 @@ export function WhySheet({
             </div>
             <div className="flex items-center justify-between border-t border-[var(--border)] pt-2 text-xs font-semibold font-mono tabular-nums">
               <span>Total {explanation.unit}</span>
-              <span>{explanation.total_value.toFixed(3)}</span>
+              <span>{formatContribution(explanation.total_value, explanation.unit)}</span>
             </div>
           </div>
         )}
 
         <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-[11px] font-mono text-[var(--text-muted)] break-words">
-          {explanation.formula}
+          {formatDatesInText(explanation.formula)}
         </div>
 
         {explanation.caveats.length > 0 && (
           <ul className="space-y-1 text-xs text-[var(--text-muted)] list-disc pl-4">
             {explanation.caveats.map((c, i) => (
-              <li key={i}>{c}</li>
+              <li key={i}>{formatDatesInText(c)}</li>
             ))}
           </ul>
         )}

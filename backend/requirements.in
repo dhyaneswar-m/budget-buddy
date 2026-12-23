@@ -1,0 +1,32 @@
+# Phase 1 direct backend dependencies (exact resolved versions in requirements.lock)
+# Web & Validation
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.37
+
+# Database & Migrations (SQLite dev, PostgreSQL ready via DATABASE_URL)
+sqlalchemy==2.1.10
+alembic==1.20.1
+
+# Security & Rate Limiting
+argon2-cffi==25.1.0
+slowapi==0.1.10
+
+# Timezone database (required for Asia/Kolkata on Windows)
+tzdata==2026.6
+
+# Explainable ML (Phase 3 — isolated pure ml/ module)
+scikit-learn==1.10.0
+pandas==3.1.2
+numpy==2.5.5
+joblib==1.6.0
+scipy==1.18.1
+
+# Testing & Quality
+httpx==0.29.0
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.8
+mypy==2.5.0

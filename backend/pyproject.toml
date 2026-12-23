@@ -1,0 +1,59 @@
+[project]
+name = "budget-buddy-backend"
+version = "0.1.0"
+description = "Explainable-AI Personal Finance API for young earners in India"
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "ml", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "S",   # bandit security checks
+    "SIM", # simplify
+]
+ignore = [
+    "S101", # assert is allowed in tests (and scoped below)
+    "B008", # FastAPI Depends() in function defaults is idiomatic
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107"]
+"alembic/**" = ["E501", "I001"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unused_configs = true
+warn_return_any = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/versions/", ".venv/"]
+
+[[tool.mypy.overrides]]
+module = ["slowapi.*", "argon2.*", "alembic.*", "sklearn.*", "scipy.*", "joblib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning:passlib",
+]
+
+[tool.coverage.run]
+source = ["app/services", "app/core", "ml"]
+omit = ["tests/*", "alembic/*", "ml/artifacts/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+fail_under = 80

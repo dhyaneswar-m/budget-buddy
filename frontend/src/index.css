@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Calm, friendly, accessible design tokens (WCAG AA >= 4.5:1 text contrast).
+  Single accent: Teal/Emerald (#0F766E light / #2DD4BF dark).
+  Bundled offline fonts via @fontsource — zero external CDN fetches.
+*/
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-muted: #eef1ed;
+  --border: #d7ded8;
+  --text: #15211c;
+  --text-muted: #4b5e55;
+  --accent: #0f766e;
+  --accent-hover: #0d5e58;
+  --accent-soft: #e2f3f1;
+  --accent-fg: #ffffff;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --warning: #a16207;
+  --warning-soft: #fefce8;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --ring: #0f766e;
+}
+
+.dark {
+  --bg: #0f1613;
+  --surface: #17211d;
+  --surface-muted: #1f2d27;
+  --border: #2c3e36;
+  --text: #edf4f0;
+  --text-muted: #a2b5ac;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: #133833;
+  --accent-fg: #0b1f1c;
+  --danger: #f87171;
+  --danger-soft: #3a1a1a;
+  --warning: #facc15;
+  --warning-soft: #352b0d;
+  --success: #4ade80;
+  --success-soft: #14321f;
+  --ring: #2dd4bf;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

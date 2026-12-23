@@ -1,0 +1,439 @@
+{
+  "model_version": "0.3.0-synthetic",
+  "generated_at": "2026-12-23T08:13:34.806648+00:00",
+  "algorithm": "TfidfVectorizer(char_wb 3-5, sublinear_tf) + LogisticRegression(alpha=0.5) + Temperature Scaling",
+  "split_strategy": "StratifiedGroupKFold(5) by merchant_key (60% train / 20% val / 20% test)",
+  "merchant_counts": {
+    "train": 135,
+    "val": 45,
+    "test": 45,
+    "overlap_train_test": 0,
+    "overlap_val_test": 0
+  },
+  "sample_counts": {
+    "train": 1620,
+    "val": 540,
+    "test": 540
+  },
+  "calibration": {
+    "method": "single_scalar_temperature_scaling",
+    "temperature": 0.5018,
+    "ece_before": 0.1794,
+    "ece_after": 0.0894,
+    "brier_before": 0.7802,
+    "brier_after": 0.7344
+  },
+  "thresholds": {
+    "high": 0.7,
+    "medium": 0.45
+  },
+  "baselines": {
+    "majority_dummy": {
+      "accuracy": 0.0667,
+      "macro_f1": 0.0083
+    },
+    "word_tfidf_logreg": {
+      "accuracy": 0.3315,
+      "macro_f1": 0.3585
+    }
+  },
+  "ml_only_metrics": {
+    "accuracy": 0.4167,
+    "macro_f1": 0.3948,
+    "weighted_f1": 0.3948,
+    "abstention_rate": 0.6093,
+    "accuracy_when_confident": 0.7204
+  },
+  "cascade_with_keyword_rules_metrics": {
+    "accuracy": 0.4648,
+    "macro_f1": 0.4531,
+    "keyword_rule_coverage": 0.1667
+  },
+  "labels": [
+    "food_dining",
+    "groceries",
+    "transport",
+    "rent",
+    "bills_recharge",
+    "shopping",
+    "entertainment",
+    "subscriptions",
+    "health",
+    "education",
+    "family_friends",
+    "investments_savings",
+    "transfers",
+    "income",
+    "other"
+  ],
+  "per_class": [
+    {
+      "category_slug": "food_dining",
+      "precision": 0.2273,
+      "recall": 0.1389,
+      "f1": 0.1724,
+      "support": 36
+    },
+    {
+      "category_slug": "groceries",
+      "precision": 0.5833,
+      "recall": 0.1944,
+      "f1": 0.2917,
+      "support": 36
+    },
+    {
+      "category_slug": "transport",
+      "precision": 1.0,
+      "recall": 0.0556,
+      "f1": 0.1053,
+      "support": 36
+    },
+    {
+      "category_slug": "rent",
+      "precision": 0.4634,
+      "recall": 0.5278,
+      "f1": 0.4935,
+      "support": 36
+    },
+    {
+      "category_slug": "bills_recharge",
+      "precision": 0.4359,
+      "recall": 0.4722,
+      "f1": 0.4533,
+      "support": 36
+    },
+    {
+      "category_slug": "shopping",
+      "precision": 0.3333,
+      "recall": 0.4444,
+      "f1": 0.381,
+      "support": 36
+    },
+    {
+      "category_slug": "entertainment",
+      "precision": 0.2083,
+      "recall": 0.2778,
+      "f1": 0.2381,
+      "support": 36
+    },
+    {
+      "category_slug": "subscriptions",
+      "precision": 0.2174,
+      "recall": 0.1389,
+      "f1": 0.1695,
+      "support": 36
+    },
+    {
+      "category_slug": "health",
+      "precision": 0.5882,
+      "recall": 0.8333,
+      "f1": 0.6897,
+      "support": 36
+    },
+    {
+      "category_slug": "education",
+      "precision": 0.3788,
+      "recall": 0.6944,
+      "f1": 0.4902,
+      "support": 36
+    },
+    {
+      "category_slug": "family_friends",
+      "precision": 0.2619,
+      "recall": 0.3056,
+      "f1": 0.2821,
+      "support": 36
+    },
+    {
+      "category_slug": "investments_savings",
+      "precision": 0.5862,
+      "recall": 0.4722,
+      "f1": 0.5231,
+      "support": 36
+    },
+    {
+      "category_slug": "transfers",
+      "precision": 0.9394,
+      "recall": 0.8611,
+      "f1": 0.8986,
+      "support": 36
+    },
+    {
+      "category_slug": "income",
+      "precision": 0.5208,
+      "recall": 0.6944,
+      "f1": 0.5952,
+      "support": 36
+    },
+    {
+      "category_slug": "other",
+      "precision": 0.1389,
+      "recall": 0.1389,
+      "f1": 0.1389,
+      "support": 36
+    }
+  ],
+  "confusion_matrix": [
+    [
+      5,
+      1,
+      0,
+      3,
+      2,
+      0,
+      6,
+      4,
+      5,
+      5,
+      0,
+      0,
+      0,
+      4,
+      1
+    ],
+    [
+      2,
+      7,
+      0,
+      4,
+      0,
+      5,
+      11,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      1,
+      3
+    ],
+    [
+      3,
+      1,
+      2,
+      0,
+      8,
+      8,
+      0,
+      6,
+      0,
+      1,
+      2,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      19,
+      0,
+      0,
+      3,
+      0,
+      0,
+      8,
+      1,
+      0,
+      0,
+      4,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      17,
+      2,
+      5,
+      1,
+      1,
+      4,
+      0,
+      0,
+      0,
+      1,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      1,
+      16,
+      3,
+      0,
+      4,
+      0,
+      5,
+      0,
+      0,
+      0,
+      5
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      2,
+      0,
+      10,
+      0,
+      1,
+      3,
+      5,
+      7,
+      0,
+      0,
+      6
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      1,
+      6,
+      1,
+      5,
+      6,
+      1,
+      13,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      4,
+      1,
+      0,
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      5,
+      0,
+      0,
+      25,
+      0,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      6,
+      1,
+      4,
+      0,
+      3,
+      11,
+      0,
+      0,
+      0,
+      10
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      2,
+      0,
+      2,
+      3,
+      0,
+      6,
+      2,
+      17,
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      31,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      2,
+      0,
+      5,
+      0,
+      25,
+      0
+    ],
+    [
+      6,
+      0,
+      0,
+      12,
+      5,
+      0,
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      5
+    ]
+  ],
+  "limitations": [
+    "Trained and evaluated ONLY on synthetic Indian transaction templates \u2014 synthetic results do NOT prove real-world bank statement accuracy.",
+    "Categories with descriptive words in merchant names (e.g., 'Rent', 'Salary', 'Bill', 'Transfer') score much higher on unseen merchants than opaque brand names (e.g., 'Zomato', 'Nykaa', 'Rapido', 'Zepto').",
+    "P2P UPI transfers to people's names (e.g., 'RAHUL KUMAR@ybl') cannot reliably separate Rent vs Family & Friends vs Split Bills from text alone.",
+    "Global base model never ingests private user corrections; personalization stays strictly per-user inside merchant_rules."
+  ]
+}

@@ -51,20 +51,28 @@ class TrainedBundle:
 
     def predict_one(self, raw_text: str) -> PredictionResult:
         """Predict category + exact calibrated explanation for a single merchant string."""
+        normalized = normalize_for_ml(raw_text)
+        vec = self.vectorizer.transform([normalized])
+        matched_features = int(vec.nnz)
         probs = self.predict_proba_calibrated([raw_text])[0]
         top_idx = int(np.argmax(probs))
         top_prob = float(probs[top_idx])
         top_class = str(self.classifier.classes_[top_idx])
 
-        if top_prob >= self.high_threshold:
-            band: ConfidenceBand = "high"
-            abstained = False
-        elif top_prob >= self.low_threshold:
-            band = "medium"
+        # Out-of-vocabulary safety guard: if fewer than 3 known character n-grams match
+        # a non-trivial string (e.g. random letters "QXZVPLMK"), abstain instead of
+        # letting a single stray bigram like "k·" force a confident-looking guess.
+        is_oov = len(normalized) >= 4 and matched_features < 3
+
+        if is_oov or top_prob < self.low_threshold:
+            band: ConfidenceBand = "low"
+            abstained = True
+        elif top_prob >= self.high_threshold:
+            band = "high"
             abstained = False
         else:
-            band = "low"
-            abstained = True
+            band = "medium"
+            abstained = False
 
         explanation, _ = build_ml_explanation(
             raw_text=raw_text,
@@ -77,6 +85,11 @@ class TrainedBundle:
             low_threshold=self.low_threshold,
             abstained=abstained,
         )
+        if is_oov:
+            explanation.caveats.append(
+                f"Only {matched_features} known character pattern(s) matched — "
+                "too sparse to guess reliably."
+            )
 
         # Low-confidence predictions MUST ask the user instead of guessing.
         if abstained:

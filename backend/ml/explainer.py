@@ -40,6 +40,12 @@ def softmax(logits: np.ndarray) -> np.ndarray:
     return result
 
 
+def _format_ngram_label(ngram: str) -> str:
+    """Render char_wb boundary spaces explicitly as '·' so labels never look duplicated."""
+    rendered = ngram.replace(" ", "·")
+    return f'"{rendered}"'
+
+
 def build_ml_explanation(
     *,
     raw_text: str,
@@ -97,7 +103,7 @@ def build_ml_explanation(
     for ngram, contrib in shown_pos:
         components.append(
             ExplanationComponent(
-                label=f'"{ngram.strip()}"',
+                label=_format_ngram_label(ngram),
                 value=round(contrib, 6),
                 direction="positive",
                 highlight_span=find_ngram_span(normalized, ngram),
@@ -106,7 +112,7 @@ def build_ml_explanation(
     for ngram, contrib in shown_neg:
         components.append(
             ExplanationComponent(
-                label=f'"{ngram.strip()}"',
+                label=_format_ngram_label(ngram),
                 value=round(contrib, 6),
                 direction="negative",
                 highlight_span=find_ngram_span(normalized, ngram),

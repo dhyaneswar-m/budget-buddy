@@ -161,6 +161,78 @@ export function ModelReportPage() {
         </Card>
       </div>
 
+      {/* Fresh unseen benchmark comparison (v0.3.0 vs v0.4.0) */}
+      {r.comparison_vs_previous && (
+        <Card className="space-y-3 border-[var(--accent)]/30">
+          <div>
+            <h2 className="text-base font-semibold">Before vs After on fresh unseen merchants</h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              {r.comparison_vs_previous.evaluation_set}
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="bg-[var(--surface-muted)] text-[var(--text-muted)]">
+                <tr>
+                  <th className="px-3 py-2">Metric</th>
+                  <th className="px-3 py-2 text-right">
+                    Old ({r.comparison_vs_previous.previous_version})
+                  </th>
+                  <th className="px-3 py-2 text-right">New ({r.model_version})</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)] font-mono tabular-nums">
+                <tr>
+                  <td className="px-3 py-2 font-sans">ML-Only Accuracy</td>
+                  <td className="px-3 py-2 text-right">
+                    {pct(r.comparison_vs_previous.previous_ml_only.accuracy)}
+                  </td>
+                  <td className="px-3 py-2 text-right font-semibold">
+                    {pct(r.comparison_vs_previous.new_ml_only.accuracy)}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-sans">ML-Only Macro-F1</td>
+                  <td className="px-3 py-2 text-right">
+                    {r.comparison_vs_previous.previous_ml_only.macro_f1.toFixed(3)}
+                  </td>
+                  <td className="px-3 py-2 text-right font-semibold">
+                    {r.comparison_vs_previous.new_ml_only.macro_f1.toFixed(3)}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-sans">Accuracy when confident (≥45%)</td>
+                  <td className="px-3 py-2 text-right">
+                    {pct(r.comparison_vs_previous.previous_ml_only.accuracy_when_confident)}
+                  </td>
+                  <td className="px-3 py-2 text-right font-semibold">
+                    {pct(r.comparison_vs_previous.new_ml_only.accuracy_when_confident)}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-sans">Abstention rate (&lt;45%)</td>
+                  <td className="px-3 py-2 text-right">
+                    {pct(r.comparison_vs_previous.previous_ml_only.abstention_rate)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    {pct(r.comparison_vs_previous.new_ml_only.abstention_rate)}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-sans">Calibration ECE (after T)</td>
+                  <td className="px-3 py-2 text-right">
+                    {r.comparison_vs_previous.previous_ml_only.ece_after.toFixed(3)}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    {r.comparison_vs_previous.new_ml_only.ece_after.toFixed(3)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
       {/* Per-class precision / recall / F1 */}
       <Card className="space-y-3">
         <h2 className="text-base font-semibold">Per-class metrics (ML-only, unseen merchants)</h2>

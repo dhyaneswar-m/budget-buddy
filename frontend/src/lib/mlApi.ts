@@ -122,6 +122,38 @@ export interface ModelReportResponse {
     macro_f1: number;
     keyword_rule_coverage: number;
   };
+  validation_selection?: {
+    selected_ngram_range: number[];
+    selected_alpha: number;
+    trials: Array<{
+      ngram_range: number[];
+      alpha: number;
+      val_accuracy: number;
+      val_macro_f1: number;
+    }>;
+  };
+  comparison_vs_previous?: {
+    evaluation_set: string;
+    previous_version: string;
+    previous_ml_only: {
+      accuracy: number;
+      macro_f1: number;
+      abstention_rate: number;
+      accuracy_when_confident: number;
+      ece_after: number;
+    };
+    new_ml_only: {
+      accuracy: number;
+      macro_f1: number;
+      abstention_rate: number;
+      accuracy_when_confident: number;
+      ece_after: number;
+    };
+    previous_cascade_accuracy: number;
+    new_cascade_accuracy: number;
+    delta_accuracy: number;
+    delta_macro_f1: number;
+  } | null;
   labels: string[];
   per_class: Array<{
     category_slug: string;
